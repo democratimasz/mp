@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MP Processos</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="screen-login" class="screen active">
+  <div class="login-card">
+    <div class="login-logo">⚖ MP Processos</div>
+    <div class="login-sub">Ministério Público — Gestão de processos</div>
+    <label>Usuário</label>
+    <input type="text" id="login-user" placeholder="seu.nome" autocomplete="username" />
+    <label>Senha</label>
+    <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password" />
+    <div class="login-error" id="login-error"></div>
+    <button class="btn-login" onclick="doLogin()">Entrar</button>
+  </div>
+</div>
+
+<!-- APP PRINCIPAL -->
+<div id="screen-main" class="screen">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-name">⚖ MP Processos</div>
+      <div class="sidebar-brand-sub">Ministério Público</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" onclick="goPage('processos',this)">
+        <i class="ti ti-files"></i> Processos
+      </div>
+      <div class="nav-item" onclick="goPage('recentes',this)">
+        <i class="ti ti-clock"></i> Recentes
+      </div>
+      <div class="nav-item" onclick="goPage('dashboard',this)">
+        <i class="ti ti-chart-bar"></i> Dashboard
+      </div>
+      <div class="nav-item" onclick="goPage('equipe',this)">
+        <i class="ti ti-users"></i> Equipe
+      </div>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="sidebar-avatar">--</div>
+      <div class="user-name" id="sidebar-name">...</div>
+      <button class="btn-logout" onclick="doLogout()" title="Sair">
+        <i class="ti ti-logout"></i>
+      </button>
+    </div>
+  </aside>
+
+  <main class="content">
+
+    <!-- PROCESSOS -->
+    <div id="page-processos" class="page active">
+      <div class="page-title">Processos</div>
+      <div class="page-sub">Todos os processos distribuídos</div>
+
+      <div class="metrics-grid">
+        <div class="metric-card total">  <div class="metric-label">Total</div>        <div class="metric-value" id="m-total">—</div></div>
+        <div class="metric-card nao">    <div class="metric-label">Não iniciado</div> <div class="metric-value" id="m-ni">—</div></div>
+        <div class="metric-card and">    <div class="metric-label">Em andamento</div> <div class="metric-value" id="m-ea">—</div></div>
+        <div class="metric-card con">    <div class="metric-label">Concluídos</div>   <div class="metric-value" id="m-co">—</div></div>
+        <div class="metric-card ven">    <div class="metric-label">Vencidos</div>     <div class="metric-value" id="m-ve">—</div></div>
+      </div>
+
+      <div class="table-header">
+        <div class="filter-bar">
+          <input class="search-input" type="text" id="search" placeholder="Buscar processo ou indiciado…" oninput="renderTable()" />
+          <select class="filter-select" id="f-resp"   onchange="renderTable()"><option value="">Todos responsáveis</option></select>
+          <select class="filter-select" id="f-status" onchange="renderTable()">
+            <option value="">Todos status</option>
+            <option>Não iniciado</option><option>Em andamento</option><option>Concluído</option>
+          </select>
+          <select class="filter-select" id="f-sis" onchange="renderTable()">
+            <option value="">SAJ / PJE</option><option>SAJ</option><option>PJE</option>
+          </select>
+        </div>
+        <button class="btn-add" onclick="openModal()">
+          <i class="ti ti-plus"></i> Novo processo
+        </button>
+      </div>
+
+      <div id="table-loading" class="loading-msg">Carregando processos…</div>
+      <table class="data-table" id="data-table" style="display:none">
+        <thead>
+          <tr>
+            <th>Nº do processo</th><th>Vencimento</th><th>Sistema</th>
+            <th>Indiciado</th><th>Descrição</th><th>Responsável</th><th>Status</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- RECENTES -->
+    <div id="page-recentes" class="page">
+      <div class="page-title">Recentemente adicionados</div>
+      <div class="page-sub">Últimos 10 processos inseridos</div>
+      <div class="recentes-list" id="recentes-list"></div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page">
+      <div class="page-title">Dashboard</div>
+      <div class="page-sub">Visão geral da equipe</div>
+      <div class="dash-section">
+        <div class="dash-section-title">Por responsável</div>
+        <table class="resp-table">
+          <thead><tr><th>Nome</th><th>Total</th><th>Em andamento</th><th>Concluídos</th><th>Vencidos</th></tr></thead>
+          <tbody id="dash-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EQUIPE -->
+    <div id="page-equipe" class="page">
+      <div class="page-title">Equipe</div>
+      <div class="page-sub">Membros e seus processos ativos</div>
+      <div class="equipe-grid" id="equipe-grid"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Novo processo</div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Nº do processo</label>
+        <input type="text" id="f-numero" placeholder="0000000-00.0000.0.00.0000" />
+      </div>
+      <div class="form-group">
+        <label>Vencimento</label>
+        <input type="date" id="f-venc" />
+      </div>
+      <div class="form-group">
+        <label>Sistema</label>
+        <select id="f-sistema"><option>SAJ</option><option>PJE</option></select>
+      </div>
+      <div class="form-group full">
+        <label>Indiciado</label>
+        <input type="text" id="f-indiciado" placeholder="Nome completo" />
+      </div>
+      <div class="form-group full">
+        <label>Breve descrição</label>
+        <textarea id="f-desc" placeholder="Ex: Arquivamento por ausência de materialidade…"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Responsável</label>
+        <select id="f-responsavel"></select>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="f-status-modal">
+          <option>Não iniciado</option><option>Em andamento</option><option>Concluído</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-save" id="btn-save" onclick="saveProcess()">Salvar processo</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EQUIPE -->
+<div class="modal-backdrop" id="modal-equipe">
+  <div class="modal" style="width:380px">
+    <div class="modal-title">Adicionar membro</div>
+    <div class="form-group" style="margin-bottom:1rem">
+      <label>Nome</label>
+      <input type="text" id="eq-nome" placeholder="Nome completo" />
+    </div>
+    <div class="form-group">
+      <label>Usuário (login)</label>
+      <input type="text" id="eq-user" placeholder="ex: joao.silva" />
+    </div>
+    <div class="form-group" style="margin-top:1rem">
+      <label>Senha</label>
+      <input type="password" id="eq-pass" placeholder="••••••••" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModalEquipe()">Cancelar</button>
+      <button class="btn-save" onclick="saveMembro()">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
